@@ -10,6 +10,10 @@ const router = createRouter({
     { path: '/problems/:id', name: 'problem-detail', component: () => import('@/views/ProblemDetailView.vue') },
     { path: '/submissions', name: 'submissions', component: () => import('@/views/SubmissionView.vue') },
     { path: '/leaderboard', name: 'leaderboard', component: () => import('@/views/LeaderboardView.vue') },
+    { path: '/admin', name: 'admin', component: () => import('@/views/admin/AdminDashboard.vue') },
+    { path: '/admin/problems', name: 'admin-problems', component: () => import('@/views/admin/ProblemManage.vue') },
+    { path: '/admin/problems/new', name: 'admin-problem-new', component: () => import('@/views/admin/ProblemEditor.vue') },
+    { path: '/admin/problems/:id/edit', name: 'admin-problem-edit', component: () => import('@/views/admin/ProblemEditor.vue') },
   ],
 })
 
