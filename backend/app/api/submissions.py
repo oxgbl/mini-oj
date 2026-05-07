@@ -1,5 +1,4 @@
 import uuid
-from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select, func
@@ -13,6 +12,7 @@ from app.schemas.submission import SubmissionCreate, SubmissionResponse, Submiss
 from app.schemas.common import PaginatedResponse
 from app.dependencies import get_current_user
 from app.core.exceptions import NotFoundError, BadRequestError
+from app.judge import judge_submission
 
 router = APIRouter()
 
@@ -41,17 +41,13 @@ async def create_submission(
     )
     db.add(submission)
     await db.flush()
+
+    # Synchronous judging
+    await judge_submission(db, submission.id)
     await db.refresh(submission)
 
-    # Enqueue judge task (will be implemented in Phase 2)
-    try:
-        from app.tasks.judge_task import judge_submission
-        judge_submission.delay(str(submission.id))
-    except Exception:
-        pass  # Celery not available yet in Phase 1
-
     return SubmissionResponse(
-        id=str(submission.id),
+        id=submission.id,
         problem_id=submission.problem_id,
         language=submission.language,
         status=submission.status,
@@ -63,8 +59,8 @@ async def create_submission(
         test_cases_total=submission.test_cases_total,
         score=submission.score,
         error_message=submission.error_message,
-        created_at=submission.created_at.isoformat(),
-        judged_at=submission.judged_at.isoformat() if submission.judged_at else None,
+        created_at=submission.created_at,
+        judged_at=submission.judged_at,
     )
 
 
@@ -74,9 +70,7 @@ async def get_submission(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    result = await db.execute(
-        select(Submission).where(Submission.id == uuid.UUID(submission_id))
-    )
+    result = await db.execute(select(Submission).where(Submission.id == submission_id))
     submission = result.scalar_one_or_none()
     if not submission:
         raise NotFoundError("Submission not found")
@@ -84,7 +78,7 @@ async def get_submission(
         raise NotFoundError("Submission not found")
 
     return SubmissionResponse(
-        id=str(submission.id),
+        id=submission.id,
         problem_id=submission.problem_id,
         language=submission.language,
         status=submission.status,
@@ -96,8 +90,8 @@ async def get_submission(
         test_cases_total=submission.test_cases_total,
         score=submission.score,
         error_message=submission.error_message,
-        created_at=submission.created_at.isoformat(),
-        judged_at=submission.judged_at.isoformat() if submission.judged_at else None,
+        created_at=submission.created_at,
+        judged_at=submission.judged_at,
     )
 
 
@@ -114,7 +108,7 @@ async def list_my_submissions(
         query = query.where(Submission.problem_id == problem_id)
 
     count_query = select(func.count()).select_from(query.subquery())
-    total = (await db.execute(count_query)).scalar()
+    total = (await db.execute(count_query)).scalar() or 0
 
     query = query.order_by(Submission.created_at.desc()).offset((page - 1) * size).limit(size)
     result = await db.execute(query)
@@ -123,7 +117,7 @@ async def list_my_submissions(
     return PaginatedResponse(
         items=[
             SubmissionListItem(
-                id=str(s.id),
+                id=s.id,
                 problem_id=s.problem_id,
                 language=s.language,
                 status=s.status,
@@ -132,7 +126,7 @@ async def list_my_submissions(
                 test_cases_passed=s.test_cases_passed,
                 test_cases_total=s.test_cases_total,
                 score=s.score,
-                created_at=s.created_at.isoformat(),
+                created_at=s.created_at,
             )
             for s in submissions
         ],

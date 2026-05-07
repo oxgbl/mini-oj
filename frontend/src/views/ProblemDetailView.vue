@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { problemsApi } from '@/api/problems'
 import { submissionsApi } from '@/api/submissions'
@@ -16,7 +16,6 @@ const language = ref('cpp')
 const code = ref('')
 const submitting = ref(false)
 const submission = ref<SubmissionResponse | null>(null)
-const pollingTimer = ref<number | null>(null)
 
 let editor: monaco.editor.IStandaloneCodeEditor | null = null
 const editorContainer = ref<HTMLElement | null>(null)
@@ -54,11 +53,6 @@ onMounted(async () => {
   }
 })
 
-onUnmounted(() => {
-  editor?.dispose()
-  if (pollingTimer.value) clearInterval(pollingTimer.value)
-})
-
 function switchLanguage(lang: string) {
   language.value = lang
   if (editor) {
@@ -78,28 +72,11 @@ async function handleSubmit() {
   try {
     const res = await submissionsApi.create(problem.value.id, language.value, code.value)
     submission.value = res.data
-    startPolling(res.data.id)
   } catch (e: any) {
     alert(e.response?.data?.detail || 'Submit failed')
   } finally {
     submitting.value = false
   }
-}
-
-function startPolling(submissionId: string) {
-  if (pollingTimer.value) clearInterval(pollingTimer.value)
-  pollingTimer.value = window.setInterval(async () => {
-    try {
-      const res = await submissionsApi.get(submissionId)
-      submission.value = res.data
-      const s = res.data.status
-      if (s !== 'pending' && s !== 'compiling' && s !== 'running') {
-        if (pollingTimer.value) clearInterval(pollingTimer.value)
-      }
-    } catch {
-      // ignore
-    }
-  }, 2000)
 }
 
 function difficultyLabel(d: number) {
@@ -162,14 +139,14 @@ function statusColor(s: string) {
         </select>
         <button v-if="auth.isAuthenticated" @click="handleSubmit" :disabled="submitting"
           class="bg-green-600 hover:bg-green-700 px-4 py-1 rounded text-sm font-medium disabled:opacity-50">
-          {{ submitting ? 'Submitting...' : 'Submit' }}
+          {{ submitting ? 'Judging...' : 'Submit' }}
         </button>
         <RouterLink v-else to="/login" class="text-blue-400 text-sm">Login to submit</RouterLink>
       </div>
 
       <div ref="editorContainer" class="flex-1 border border-gray-700 rounded min-h-[400px]"></div>
 
-      <!-- Submission result -->
+      <!-- Submission result (shown immediately after submit) -->
       <div v-if="submission" class="mt-4 bg-gray-800 rounded p-4">
         <div class="flex items-center gap-2 mb-2">
           <span class="font-bold">Status:</span>
@@ -183,7 +160,7 @@ function statusColor(s: string) {
         <div v-if="submission.exec_time_ms !== null" class="text-sm text-gray-400 mb-1">
           Time: {{ submission.exec_time_ms }}ms
         </div>
-        <div v-if="submission.memory_used_kb !== null" class="text-sm text-gray-400 mb-1">
+        <div v-if="submission.memory_used_kb !== null && submission.memory_used_kb > 0" class="text-sm text-gray-400 mb-1">
           Memory: {{ Math.round(submission.memory_used_kb / 1024) }}MB
         </div>
         <div v-if="submission.score > 0" class="text-sm text-gray-400 mb-1">

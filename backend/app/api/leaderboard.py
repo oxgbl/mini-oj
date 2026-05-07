@@ -36,7 +36,7 @@ async def get_leaderboard(
     return [
         {
             "rank": (page - 1) * size + i + 1,
-            "user_id": str(row.id),
+            "user_id": row.id,
             "username": row.username,
             "avatar_url": row.avatar_url,
             "solved_count": row.solved_count,
@@ -50,23 +50,30 @@ async def get_my_rank(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
+    # Count users with more solved problems than current user
+    user_solved = (
+        select(func.count(Submission.id).label("cnt"))
+        .where(Submission.user_id == user.id, Submission.status == SubmissionStatus.ACCEPTED.value)
+        .correlate(User)
+        .scalar_subquery()
+    )
+
     subquery = (
         select(
-            User.id,
+            Submission.user_id,
             func.count(Submission.id).label("solved_count"),
         )
-        .join(Submission, Submission.user_id == User.id)
         .where(Submission.status == SubmissionStatus.ACCEPTED.value)
-        .group_by(User.id)
+        .group_by(Submission.user_id)
         .subquery()
     )
 
-    result = await db.execute(
+    better = await db.execute(
         select(func.count()).select_from(subquery).where(subquery.c.solved_count > (
-            select(subquery.c.solved_count).where(subquery.c.id == user.id)
+            select(subquery.c.solved_count).where(subquery.c.user_id == user.id).scalar_subquery()
         ))
     )
-    rank = (result.scalar() or 0) + 1
+    rank = (better.scalar() or 0) + 1
 
     solved_result = await db.execute(
         select(func.count(Submission.id))

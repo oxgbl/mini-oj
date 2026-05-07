@@ -1,6 +1,6 @@
 """Seed script to populate the database with sample problems and test cases.
 
-Run with: python -m scripts.seed_problems
+Run with: cd backend && python -m scripts.seed_problems
 """
 
 import asyncio
@@ -8,7 +8,7 @@ from sqlalchemy import select
 from app.database import engine, async_session, Base
 from app.models.user import User
 from app.models.problem import Problem
-from app.models.tag import Tag, problem_tags
+from app.models.tag import Tag
 from app.models.testcase import TestCase
 from app.core.security import hash_password
 
@@ -31,30 +31,8 @@ SAMPLE_PROBLEMS = [
         "slug": "two-sum",
         "title": "1. Two Sum",
         "difficulty": 1,
-        "description": """Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.
-
-You may assume that each input would have **exactly one solution**, and you may not use the same element twice.
-
-You can return the answer in any order.
-
-**Example 1:**
-```
-Input: nums = [2,7,11,15], target = 9
-Output: [0,1]
-Explanation: Because nums[0] + nums[1] == 9, we return [0, 1].
-```
-
-**Example 2:**
-```
-Input: nums = [3,2,4], target = 6
-Output: [1,2]
-```
-
-**Constraints:**
-- 2 <= nums.length <= 10^4
-- -10^9 <= nums[i] <= 10^9
-- -10^9 <= target <= 10^9""",
-        "input_desc": "First line: array of integers. Second line: target integer.",
+        "description": "Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.\n\nYou may assume that each input would have **exactly one solution**, and you may not use the same element twice.\n\n**Example 1:**\n```\nInput: nums = [2,7,11,15], target = 9\nOutput: [0,1]\n```\n\n**Constraints:**\n- 2 <= nums.length <= 10^4\n- -10^9 <= nums[i] <= 10^9",
+        "input_desc": "First line: n (array size). Second line: n integers. Third line: target.",
         "output_desc": "Two indices separated by space.",
         "sample_input": "4\n2 7 11 15\n9",
         "sample_output": "0 1",
@@ -64,63 +42,13 @@ Output: [1,2]
             ("4\n2 7 11 15\n9", "0 1"),
             ("3\n3 2 4\n6", "1 2"),
             ("2\n3 3\n6", "0 1"),
-            ("5\n1 5 3 7 2\n9", "1 3"),
-        ],
-    },
-    {
-        "slug": "reverse-integer",
-        "title": "7. Reverse Integer",
-        "difficulty": 2,
-        "description": """Given a signed 32-bit integer `x`, return `x` with its digits reversed. If reversing `x` causes the value to go outside the signed 32-bit integer range [-2^31, 2^31 - 1], then return 0.
-
-**Example 1:**
-```
-Input: x = 123
-Output: 321
-```
-
-**Example 2:**
-```
-Input: x = -123
-Output: -321
-```
-
-**Constraints:**
-- -2^31 <= x <= 2^31 - 1""",
-        "input_desc": "A single integer x.",
-        "output_desc": "The reversed integer.",
-        "sample_input": "123",
-        "sample_output": "321",
-        "hint": "Be careful about integer overflow.",
-        "tags": ["math"],
-        "test_cases": [
-            ("123", "321"),
-            ("-123", "-321"),
-            ("120", "21"),
-            ("0", "0"),
-            ("1534236469", "0"),
         ],
     },
     {
         "slug": "palindrome-number",
         "title": "9. Palindrome Number",
         "difficulty": 1,
-        "description": """Given an integer `x`, return `true` if `x` is a palindrome, and `false` otherwise.
-
-**Example 1:**
-```
-Input: x = 121
-Output: true
-```
-
-**Example 2:**
-```
-Input: x = -121
-Output: false
-```
-
-**Constraints:**
-- -2^31 <= x <= 2^31 - 1""",
+        "description": "Given an integer `x`, return `true` if `x` is a palindrome, and `false` otherwise.\n\n**Example 1:**\n```\nInput: x = 121\nOutput: true\n```\n\n**Constraints:**\n- -2^31 <= x <= 2^31 - 1",
         "input_desc": "A single integer x.",
         "output_desc": "true or false",
         "sample_input": "121",
@@ -132,44 +60,16 @@ Output: false
             ("-121", "false"),
             ("10", "false"),
             ("0", "true"),
-            ("12321", "true"),
         ],
     },
     {
         "slug": "valid-parentheses",
         "title": "20. Valid Parentheses",
         "difficulty": 1,
-        "description": """Given a string `s` containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.
-
-An input string is valid if:
-1. Open brackets must be closed by the same type of brackets.
-2. Open brackets must be closed in the correct order.
-3. Every close bracket has a corresponding open bracket of the same type.
-
-**Example 1:**
-```
-Input: s = "()"
-Output: true
-```
-
-**Example 2:**
-```
-Input: s = "()[]{}"
-Output: true
-```
-
-**Example 3:**
-```
-Input: s = "(]"
-Output: false
-```
-
-**Constraints:**
-- 1 <= s.length <= 10^4
-- s consists of parentheses only '()[]{}'""",
+        "description": "Given a string `s` containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.\n\nAn input string is valid if:\n1. Open brackets must be closed by the same type of brackets.\n2. Open brackets must be closed in the correct order.\n\n**Example:**\n```\nInput: s = \"()[]{}\"\nOutput: true\n```\n\n**Constraints:**\n- 1 <= s.length <= 10^4",
         "input_desc": "A string of parentheses.",
         "output_desc": "true or false",
-        "sample_input": "()",
+        "sample_input": "()[]{}",
         "sample_output": "true",
         "hint": "Use a stack.",
         "tags": ["string", "stack"],
@@ -179,32 +79,13 @@ Output: false
             ("(]", "false"),
             ("([)]", "false"),
             ("{[]}", "true"),
-            ("", "true"),
-            (")", "false"),
         ],
     },
     {
         "slug": "fibonacci-number",
         "title": "509. Fibonacci Number",
         "difficulty": 1,
-        "description": """The Fibonacci numbers, commonly denoted F(n), form a sequence called the Fibonacci sequence, such that each number is the sum of the two preceding ones, starting from 0 and 1.
-
-```
-F(0) = 0, F(1) = 1
-F(n) = F(n - 1) + F(n - 2), for n > 1
-```
-
-Given `n`, calculate F(n).
-
-**Example:**
-```
-Input: n = 4
-Output: 3
-Explanation: F(4) = F(3) + F(2) = 2 + 1 = 3
-```
-
-**Constraints:**
-- 0 <= n <= 30""",
+        "description": "The Fibonacci numbers form a sequence such that each number is the sum of the two preceding ones, starting from 0 and 1.\n\n```\nF(0) = 0, F(1) = 1\nF(n) = F(n - 1) + F(n - 2), for n > 1\n```\n\nGiven `n`, calculate F(n).\n\n**Example:**\n```\nInput: n = 4\nOutput: 3\n```\n\n**Constraints:**\n- 0 <= n <= 30",
         "input_desc": "A single integer n.",
         "output_desc": "The nth Fibonacci number.",
         "sample_input": "4",
@@ -217,7 +98,24 @@ Explanation: F(4) = F(3) + F(2) = 2 + 1 = 3
             ("2", "1"),
             ("4", "3"),
             ("10", "55"),
-            ("30", "832040"),
+        ],
+    },
+    {
+        "slug": "a-plus-b",
+        "title": "A + B Problem",
+        "difficulty": 1,
+        "description": "Given two integers A and B, output A + B.\n\n**Example:**\n```\nInput: 1 2\nOutput: 3\n```\n\n**Constraints:**\n- -1000 <= A, B <= 1000",
+        "input_desc": "Two integers separated by space.",
+        "output_desc": "The sum of A and B.",
+        "sample_input": "1 2",
+        "sample_output": "3",
+        "hint": "The simplest problem to test your environment.",
+        "tags": ["math"],
+        "test_cases": [
+            ("1 2", "3"),
+            ("-1 1", "0"),
+            ("100 200", "300"),
+            ("0 0", "0"),
         ],
     },
 ]

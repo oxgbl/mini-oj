@@ -1,10 +1,16 @@
-import io
-import tarfile
+import os
+import subprocess
+import tempfile
 import time
-
-import docker
-
+import shutil
 from dataclasses import dataclass
+
+# resource module is Unix-only
+try:
+    import resource
+    HAS_RESOURCE = True
+except ImportError:
+    HAS_RESOURCE = False
 
 
 @dataclass
@@ -17,98 +23,91 @@ class ExecutionResult:
 
 
 class Sandbox:
-    def __init__(self, image_name: str = "mini-oj-judge:latest"):
-        self.image = image_name
-        self.container = None
-        self.client = docker.from_env()
+    """Subprocess-based code execution sandbox (no Docker required)."""
 
-    def start(self):
-        self.container = self.client.containers.create(
-            self.image,
-            mem_limit="256m",
-            memswap_limit="256m",
-            cpu_period=100000,
-            cpu_quota=100000,
-            network_disabled=True,
-            read_only=True,
-            tmpfs={"/home/judge": "size=50m"},
-            pids_limit=64,
-            security_opt=["no-new-privileges"],
-            cap_drop=["ALL"],
-        )
-        self.container.start()
-
-    def _create_tar(self, filename: str, content: str) -> bytes:
-        tar_stream = io.BytesIO()
-        with tarfile.open(fileobj=tar_stream, mode="w") as tar:
-            data = content.encode("utf-8")
-            info = tarfile.TarInfo(name=filename)
-            info.size = len(data)
-            tar.addfile(info, io.BytesIO(data))
-        return tar_stream.getvalue()
+    def __init__(self):
+        self.tmpdir = tempfile.mkdtemp(prefix="minioj_")
+        self.source_file = None
+        self.binary_file = None
 
     def compile(self, language: str, source_code: str) -> tuple[bool, str]:
         if language == "c":
-            filename = "solution.c"
-            compile_cmd = "gcc -O2 -o /home/judge/solution /home/judge/solution.c -lm 2>&1"
+            self.source_file = os.path.join(self.tmpdir, "solution.c")
+            self.binary_file = os.path.join(self.tmpdir, "solution.exe" if os.name == "nt" else "solution")
+            compile_cmd = ["gcc", "-O2", "-o", self.binary_file, self.source_file, "-lm"]
         else:
-            filename = "solution.cpp"
-            compile_cmd = "g++ -O2 -std=c++17 -o /home/judge/solution /home/judge/solution.cpp -lm 2>&1"
+            self.source_file = os.path.join(self.tmpdir, "solution.cpp")
+            self.binary_file = os.path.join(self.tmpdir, "solution.exe" if os.name == "nt" else "solution")
+            compile_cmd = ["g++", "-O2", "-std=c++17", "-o", self.binary_file, self.source_file, "-lm"]
 
-        tar_data = self._create_tar(filename, source_code)
-        self.container.put_archive("/home/judge", tar_data)
+        with open(self.source_file, "w", encoding="utf-8") as f:
+            f.write(source_code)
 
-        exit_code, output = self.container.exec_run(
-            cmd=["bash", "-c", compile_cmd],
-            demux=True,
-        )
+        try:
+            result = subprocess.run(
+                compile_cmd,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            if result.returncode != 0:
+                return False, result.stderr or result.stdout
+            return True, ""
+        except subprocess.TimeoutExpired:
+            return False, "Compilation timed out"
+        except FileNotFoundError:
+            compiler = "gcc" if language == "c" else "g++"
+            return False, f"Compiler not found. Make sure {compiler} is installed and in PATH."
 
-        stdout = (output[0] or b"").decode("utf-8", errors="replace")
-        stderr = (output[1] or b"").decode("utf-8", errors="replace")
-        compile_output = stdout + stderr
-
-        if exit_code != 0:
-            return False, compile_output
-        return True, compile_output
-
-    def run_testcase(self, stdin_data: str, time_limit_sec: float, mem_limit_kb: int) -> ExecutionResult:
-        time_ms = int(time_limit_sec * 1000)
-
+    def run_testcase(self, stdin_data: str, time_limit_sec: float, mem_limit_mb: int) -> ExecutionResult:
         start_time = time.time()
 
-        # Use timeout command and ulimit for resource limits
-        run_cmd = (
-            f"ulimit -v {mem_limit_kb} 2>/dev/null; "
-            f"timeout {time_limit_sec} /home/judge/solution"
-        )
+        try:
+            kwargs = {
+                "input": stdin_data,
+                "capture_output": True,
+                "text": True,
+                "timeout": time_limit_sec,
+            }
 
-        exit_code, output = self.container.exec_run(
-            cmd=["bash", "-c", run_cmd],
-            stdin=True,
-            demux=True,
-        )
+            # Set resource limits on Unix
+            if HAS_RESOURCE and os.name != "nt":
+                def set_limits():
+                    mem_bytes = mem_limit_mb * 1024 * 1024
+                    try:
+                        resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
+                    except (ValueError, OSError):
+                        pass
+                    try:
+                        resource.setrlimit(resource.RLIMIT_CPU, (int(time_limit_sec) + 1, int(time_limit_sec) + 1))
+                    except (ValueError, OSError):
+                        pass
+                kwargs["preexec_fn"] = set_limits
 
-        elapsed_ms = int((time.time() - start_time) * 1000)
+            proc = subprocess.run([self.binary_file], **kwargs)
 
-        stdout = (output[0] or b"").decode("utf-8", errors="replace")
-        stderr = (output[1] or b"").decode("utf-8", errors="replace")
+            elapsed_ms = int((time.time() - start_time) * 1000)
 
-        # Determine status based on exit code
-        # exit_code from exec_run: 0=OK, 124=TLE, 137=MLE/OOM, other=RE
-        if exit_code == 124:
-            return ExecutionResult(stdout=stdout, stderr=stderr, exit_code=124, time_ms=time_ms, memory_kb=0)
-        elif exit_code == 137:
-            return ExecutionResult(stdout=stdout, stderr=stderr, exit_code=137, time_ms=elapsed_ms, memory_kb=mem_limit_kb)
-        else:
-            return ExecutionResult(stdout=stdout, stderr=stderr, exit_code=exit_code, time_ms=elapsed_ms, memory_kb=0)
+            return ExecutionResult(
+                stdout=proc.stdout,
+                stderr=proc.stderr,
+                exit_code=proc.returncode,
+                time_ms=elapsed_ms,
+                memory_kb=0,
+            )
+
+        except subprocess.TimeoutExpired:
+            elapsed_ms = int(time_limit_sec * 1000)
+            return ExecutionResult(
+                stdout="",
+                stderr="Time Limit Exceeded",
+                exit_code=124,
+                time_ms=elapsed_ms,
+                memory_kb=0,
+            )
 
     def cleanup(self):
-        if self.container:
-            try:
-                self.container.kill()
-            except Exception:
-                pass
-            try:
-                self.container.remove(force=True)
-            except Exception:
-                pass
+        try:
+            shutil.rmtree(self.tmpdir, ignore_errors=True)
+        except Exception:
+            pass

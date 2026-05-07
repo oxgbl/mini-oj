@@ -1,6 +1,6 @@
 [build-system]
 requires = ["setuptools>=68.0", "wheel"]
-build-backend = "setuptools.backends._legacy:_Backend"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "mini-oj"
@@ -10,14 +10,10 @@ dependencies = [
     "fastapi[standard]>=0.115",
     "uvicorn[standard]>=0.32",
     "sqlalchemy[asyncio]>=2.0",
-    "asyncpg>=0.30",
-    "alembic>=1.14",
+    "aiosqlite>=0.20",
     "pydantic-settings>=2.6",
     "python-jose[cryptography]>=3.3",
     "passlib[bcrypt]>=1.7",
-    "celery[redis]>=5.4",
-    "redis>=5.0",
-    "docker>=7.0",
 ]
 
 [project.optional-dependencies]
