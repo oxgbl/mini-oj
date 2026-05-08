@@ -57,43 +57,43 @@ async function handleSubmit() {
     }
     router.push('/admin/problems')
   } catch (e: any) {
-    error.value = e.response?.data?.detail || 'Save failed'
+    error.value = e.response?.data?.detail || '保存失败'
   }
 }
 </script>
 
 <template>
   <div class="max-w-4xl mx-auto">
-    <h1 class="text-3xl font-bold mb-6">{{ isEdit ? 'Edit Problem' : 'New Problem' }}</h1>
+    <h1 class="text-3xl font-bold mb-6">{{ isEdit ? '编辑题目' : '新建题目' }}</h1>
 
     <form @submit.prevent="handleSubmit" class="space-y-4">
       <div v-if="error" class="text-red-400 text-sm">{{ error }}</div>
 
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm text-gray-400 mb-1">Title</label>
+          <label class="block text-sm text-gray-400 mb-1">标题</label>
           <input v-model="form.title" required class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white" />
         </div>
         <div>
-          <label class="block text-sm text-gray-400 mb-1">Slug</label>
+          <label class="block text-sm text-gray-400 mb-1">别名</label>
           <input v-model="form.slug" required class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white" />
         </div>
       </div>
 
       <div>
-        <label class="block text-sm text-gray-400 mb-1">Description (Markdown)</label>
+        <label class="block text-sm text-gray-400 mb-1">描述 (Markdown)</label>
         <textarea v-model="form.description" rows="10" required
           class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white font-mono text-sm"></textarea>
       </div>
 
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm text-gray-400 mb-1">Input Description</label>
+          <label class="block text-sm text-gray-400 mb-1">输入说明</label>
           <textarea v-model="form.input_desc" rows="3" required
             class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white text-sm"></textarea>
         </div>
         <div>
-          <label class="block text-sm text-gray-400 mb-1">Output Description</label>
+          <label class="block text-sm text-gray-400 mb-1">输出说明</label>
           <textarea v-model="form.output_desc" rows="3" required
             class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white text-sm"></textarea>
         </div>
@@ -101,52 +101,52 @@ async function handleSubmit() {
 
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm text-gray-400 mb-1">Sample Input</label>
+          <label class="block text-sm text-gray-400 mb-1">示例输入</label>
           <textarea v-model="form.sample_input" rows="3" required
             class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white font-mono text-sm"></textarea>
         </div>
         <div>
-          <label class="block text-sm text-gray-400 mb-1">Sample Output</label>
+          <label class="block text-sm text-gray-400 mb-1">示例输出</label>
           <textarea v-model="form.sample_output" rows="3" required
             class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white font-mono text-sm"></textarea>
         </div>
       </div>
 
       <div>
-        <label class="block text-sm text-gray-400 mb-1">Hint</label>
+        <label class="block text-sm text-gray-400 mb-1">提示</label>
         <input v-model="form.hint" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white" />
       </div>
 
       <div class="grid grid-cols-4 gap-4">
         <div>
-          <label class="block text-sm text-gray-400 mb-1">Difficulty</label>
+          <label class="block text-sm text-gray-400 mb-1">难度</label>
           <select v-model="form.difficulty" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
-            <option :value="1">Easy</option>
-            <option :value="2">Medium</option>
-            <option :value="3">Hard</option>
+            <option :value="1">简单</option>
+            <option :value="2">中等</option>
+            <option :value="3">困难</option>
           </select>
         </div>
         <div>
-          <label class="block text-sm text-gray-400 mb-1">Time Limit (ms)</label>
+          <label class="block text-sm text-gray-400 mb-1">时间限制 (ms)</label>
           <input v-model.number="form.time_limit_ms" type="number" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white" />
         </div>
         <div>
-          <label class="block text-sm text-gray-400 mb-1">Memory Limit (MB)</label>
+          <label class="block text-sm text-gray-400 mb-1">内存限制 (MB)</label>
           <input v-model.number="form.memory_limit_mb" type="number" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white" />
         </div>
         <div class="flex items-end">
           <label class="flex items-center gap-2">
             <input v-model="form.is_published" type="checkbox" class="rounded" />
-            <span class="text-sm text-gray-400">Published</span>
+            <span class="text-sm text-gray-400">已发布</span>
           </label>
         </div>
       </div>
 
       <div class="flex gap-4">
         <button type="submit" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded font-medium">
-          {{ isEdit ? 'Update' : 'Create' }}
+          {{ isEdit ? '更新' : '创建' }}
         </button>
-        <RouterLink to="/admin/problems" class="bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded">Cancel</RouterLink>
+        <RouterLink to="/admin/problems" class="bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded">取消</RouterLink>
       </div>
     </form>
   </div>

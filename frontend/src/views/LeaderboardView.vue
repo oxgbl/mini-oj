@@ -16,15 +16,15 @@ onMounted(loadLeaderboard)
 
 <template>
   <div>
-    <h1 class="text-3xl font-bold mb-6">Leaderboard</h1>
+    <h1 class="text-3xl font-bold mb-6">排行榜</h1>
 
     <div class="bg-gray-800 rounded-lg overflow-hidden">
       <table class="w-full">
         <thead>
           <tr class="border-b border-gray-700 text-left text-sm text-gray-400">
-            <th class="px-4 py-3 w-16">Rank</th>
-            <th class="px-4 py-3">User</th>
-            <th class="px-4 py-3 w-32">Solved</th>
+            <th class="px-4 py-3 w-16">排名</th>
+            <th class="px-4 py-3">用户</th>
+            <th class="px-4 py-3 w-32">已解决</th>
           </tr>
         </thead>
         <tbody>
@@ -37,7 +37,7 @@ onMounted(loadLeaderboard)
             <td class="px-4 py-3 text-green-400 font-medium">{{ e.solved_count }}</td>
           </tr>
           <tr v-if="entries.length === 0">
-            <td colspan="3" class="px-4 py-8 text-center text-gray-500">No entries yet</td>
+            <td colspan="3" class="px-4 py-8 text-center text-gray-500">暂无数据</td>
           </tr>
         </tbody>
       </table>
@@ -45,10 +45,10 @@ onMounted(loadLeaderboard)
 
     <div class="flex justify-center gap-2 mt-6">
       <button @click="page = Math.max(1, page - 1); loadLeaderboard()" :disabled="page <= 1"
-        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">Prev</button>
-      <span class="px-3 py-1 text-gray-400">Page {{ page }}</span>
+        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">上一页</button>
+      <span class="px-3 py-1 text-gray-400">第 {{ page }} 页</span>
       <button @click="page++; loadLeaderboard()" :disabled="entries.length < 50"
-        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">Next</button>
+        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">下一页</button>
     </div>
   </div>
 </template>

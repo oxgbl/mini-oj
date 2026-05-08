@@ -21,6 +21,22 @@ function statusColor(s: string) {
   return 'text-red-400'
 }
 
+function statusLabel(s: string): string {
+  const map: Record<string, string> = {
+    accepted: '通过',
+    wrong_answer: '答案错误',
+    compile_error: '编译错误',
+    runtime_error: '运行错误',
+    time_limit_exceeded: '超时',
+    memory_limit_exceeded: '超内存',
+    pending: '等待中',
+    compiling: '编译中',
+    running: '运行中',
+    internal_error: '内部错误',
+  }
+  return map[s] || s
+}
+
 function formatTime(iso: string) {
   return new Date(iso).toLocaleString()
 }
@@ -28,19 +44,19 @@ function formatTime(iso: string) {
 
 <template>
   <div>
-    <h1 class="text-3xl font-bold mb-6">My Submissions</h1>
+    <h1 class="text-3xl font-bold mb-6">我的提交</h1>
 
     <div class="bg-gray-800 rounded-lg overflow-hidden">
       <table class="w-full">
         <thead>
           <tr class="border-b border-gray-700 text-left text-sm text-gray-400">
-            <th class="px-4 py-3">Problem</th>
-            <th class="px-4 py-3">Language</th>
-            <th class="px-4 py-3">Status</th>
-            <th class="px-4 py-3">Time</th>
-            <th class="px-4 py-3">Memory</th>
-            <th class="px-4 py-3">Cases</th>
-            <th class="px-4 py-3">Submitted</th>
+            <th class="px-4 py-3">题目</th>
+            <th class="px-4 py-3">语言</th>
+            <th class="px-4 py-3">状态</th>
+            <th class="px-4 py-3">耗时</th>
+            <th class="px-4 py-3">内存</th>
+            <th class="px-4 py-3">用例</th>
+            <th class="px-4 py-3">提交时间</th>
           </tr>
         </thead>
         <tbody>
@@ -52,8 +68,8 @@ function formatTime(iso: string) {
             </td>
             <td class="px-4 py-3 text-gray-400 uppercase text-sm">{{ s.language }}</td>
             <td class="px-4 py-3">
-              <span :class="statusColor(s.status)" class="capitalize text-sm font-medium">
-                {{ s.status.replace(/_/g, ' ') }}
+              <span :class="statusColor(s.status)" class="text-sm font-medium">
+                {{ statusLabel(s.status) }}
               </span>
             </td>
             <td class="px-4 py-3 text-gray-400 text-sm">
@@ -71,10 +87,10 @@ function formatTime(iso: string) {
 
     <div class="flex justify-center gap-2 mt-6">
       <button @click="page = Math.max(1, page - 1); loadSubmissions()" :disabled="page <= 1"
-        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">Prev</button>
-      <span class="px-3 py-1 text-gray-400">Page {{ page }}</span>
+        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">上一页</button>
+      <span class="px-3 py-1 text-gray-400">第 {{ page }} 页</span>
       <button @click="page++; loadSubmissions()" :disabled="submissions.length < 20"
-        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">Next</button>
+        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">下一页</button>
     </div>
   </div>
 </template>

@@ -24,7 +24,7 @@ onMounted(loadProblems)
 watch([page, difficulty], loadProblems)
 
 function difficultyLabel(d: number) {
-  return d === 1 ? 'Easy' : d === 2 ? 'Medium' : 'Hard'
+  return d === 1 ? '简单' : d === 2 ? '中等' : '困难'
 }
 
 function difficultyColor(d: number) {
@@ -39,16 +39,16 @@ function handleSearch() {
 
 <template>
   <div>
-    <h1 class="text-3xl font-bold mb-6">Problems</h1>
+    <h1 class="text-3xl font-bold mb-6">题目列表</h1>
 
     <div class="flex gap-4 mb-6">
-      <input v-model="search" @keyup.enter="handleSearch" placeholder="Search problems..."
+      <input v-model="search" @keyup.enter="handleSearch" placeholder="搜索题目..."
         class="bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white focus:outline-none focus:border-blue-500 flex-1" />
       <select v-model="difficulty" class="bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
-        <option :value="undefined">All Difficulties</option>
-        <option :value="1">Easy</option>
-        <option :value="2">Medium</option>
-        <option :value="3">Hard</option>
+        <option :value="undefined">全部难度</option>
+        <option :value="1">简单</option>
+        <option :value="2">中等</option>
+        <option :value="3">困难</option>
       </select>
     </div>
 
@@ -57,10 +57,10 @@ function handleSearch() {
         <thead>
           <tr class="border-b border-gray-700 text-left text-sm text-gray-400">
             <th class="px-4 py-3 w-12">#</th>
-            <th class="px-4 py-3">Title</th>
-            <th class="px-4 py-3 w-24">Difficulty</th>
-            <th class="px-4 py-3 w-28">Acceptance</th>
-            <th class="px-4 py-3">Tags</th>
+            <th class="px-4 py-3">标题</th>
+            <th class="px-4 py-3 w-24">难度</th>
+            <th class="px-4 py-3 w-28">通过率</th>
+            <th class="px-4 py-3">标签</th>
           </tr>
         </thead>
         <tbody>
@@ -88,10 +88,10 @@ function handleSearch() {
 
     <div class="flex justify-center gap-2 mt-6">
       <button @click="page = Math.max(1, page - 1)" :disabled="page <= 1"
-        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">Prev</button>
-      <span class="px-3 py-1 text-gray-400">Page {{ page }} of {{ Math.ceil(total / 20) }}</span>
+        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">上一页</button>
+      <span class="px-3 py-1 text-gray-400">第 {{ page }} 页，共 {{ Math.ceil(total / 20) }} 页</span>
       <button @click="page++" :disabled="page >= Math.ceil(total / 20)"
-        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">Next</button>
+        class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50">下一页</button>
     </div>
   </div>
 </template>

@@ -11,7 +11,7 @@ onMounted(async () => {
 })
 
 function difficultyLabel(d: number) {
-  return d === 1 ? 'Easy' : d === 2 ? 'Medium' : 'Hard'
+  return d === 1 ? '简单' : d === 2 ? '中等' : '困难'
 }
 
 function difficultyColor(d: number) {
@@ -23,22 +23,22 @@ function difficultyColor(d: number) {
   <div>
     <div class="text-center py-16">
       <h1 class="text-5xl font-bold mb-4">Mini <span class="text-blue-400">OJ</span></h1>
-      <p class="text-xl text-gray-400 mb-8">Practice coding problems, improve your skills</p>
+      <p class="text-xl text-gray-400 mb-8">刷题练习，提升编程能力</p>
       <RouterLink to="/problems" class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg text-lg font-medium">
-        Start Coding
+        开始刷题
       </RouterLink>
     </div>
 
     <div class="mt-12">
-      <h2 class="text-2xl font-bold mb-4">Recent Problems</h2>
+      <h2 class="text-2xl font-bold mb-4">最新题目</h2>
       <div class="bg-gray-800 rounded-lg overflow-hidden">
         <table class="w-full">
           <thead>
             <tr class="border-b border-gray-700 text-left text-sm text-gray-400">
               <th class="px-4 py-3">#</th>
-              <th class="px-4 py-3">Title</th>
-              <th class="px-4 py-3">Difficulty</th>
-              <th class="px-4 py-3">Acceptance</th>
+              <th class="px-4 py-3">标题</th>
+              <th class="px-4 py-3">难度</th>
+              <th class="px-4 py-3">通过率</th>
             </tr>
           </thead>
           <tbody>

@@ -15,21 +15,21 @@ onMounted(async () => {
 
 <template>
   <div>
-    <h1 class="text-3xl font-bold mb-6">Admin Dashboard</h1>
+    <h1 class="text-3xl font-bold mb-6">管理后台</h1>
 
     <div class="grid grid-cols-3 gap-6 mb-8">
       <div class="bg-gray-800 rounded-lg p-6">
-        <h3 class="text-gray-400 text-sm mb-1">Total Problems</h3>
+        <h3 class="text-gray-400 text-sm mb-1">题目总数</h3>
         <p class="text-3xl font-bold">{{ stats.problems }}</p>
       </div>
     </div>
 
     <div class="flex gap-4">
       <RouterLink to="/admin/problems" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded">
-        Manage Problems
+        管理题目
       </RouterLink>
       <RouterLink to="/admin/problems/new" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded">
-        New Problem
+        新建题目
       </RouterLink>
     </div>
   </div>

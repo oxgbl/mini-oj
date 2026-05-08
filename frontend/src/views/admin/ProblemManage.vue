@@ -16,7 +16,7 @@ async function loadProblems() {
 onMounted(loadProblems)
 
 function difficultyLabel(d: number) {
-  return d === 1 ? 'Easy' : d === 2 ? 'Medium' : 'Hard'
+  return d === 1 ? '简单' : d === 2 ? '中等' : '困难'
 }
 
 function difficultyColor(d: number) {
@@ -27,9 +27,9 @@ function difficultyColor(d: number) {
 <template>
   <div>
     <div class="flex items-center justify-between mb-6">
-      <h1 class="text-3xl font-bold">Manage Problems</h1>
+      <h1 class="text-3xl font-bold">管理题目</h1>
       <RouterLink to="/admin/problems/new" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-sm font-medium">
-        New Problem
+        新建题目
       </RouterLink>
     </div>
 
@@ -38,11 +38,11 @@ function difficultyColor(d: number) {
         <thead>
           <tr class="border-b border-gray-700 text-left text-sm text-gray-400">
             <th class="px-4 py-3">#</th>
-            <th class="px-4 py-3">Title</th>
-            <th class="px-4 py-3">Difficulty</th>
-            <th class="px-4 py-3">Published</th>
-            <th class="px-4 py-3">Submissions</th>
-            <th class="px-4 py-3">Actions</th>
+            <th class="px-4 py-3">标题</th>
+            <th class="px-4 py-3">难度</th>
+            <th class="px-4 py-3">已发布</th>
+            <th class="px-4 py-3">提交记录</th>
+            <th class="px-4 py-3">操作</th>
           </tr>
         </thead>
         <tbody>
@@ -54,12 +54,12 @@ function difficultyColor(d: number) {
             </td>
             <td class="px-4 py-3">
               <span :class="p.is_published ? 'text-green-400' : 'text-gray-500'">
-                {{ p.is_published ? 'Yes' : 'No' }}
+                {{ p.is_published ? '是' : '否' }}
               </span>
             </td>
             <td class="px-4 py-3 text-gray-400">{{ p.total_submitted }}</td>
             <td class="px-4 py-3">
-              <RouterLink :to="`/admin/problems/${p.id}/edit`" class="text-blue-400 hover:underline text-sm">Edit</RouterLink>
+              <RouterLink :to="`/admin/problems/${p.id}/edit`" class="text-blue-400 hover:underline text-sm">编辑</RouterLink>
             </td>
           </tr>
         </tbody>
