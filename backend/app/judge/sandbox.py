@@ -31,14 +31,19 @@ class Sandbox:
         self.binary_file = None
 
     def compile(self, language: str, source_code: str) -> tuple[bool, str]:
-        if language == "c":
+        if language == "python":
+            self.source_file = os.path.join(self.tmpdir, "solution.py")
+            with open(self.source_file, "w", encoding="utf-8") as f:
+                f.write(source_code)
+            # Python doesn't need compilation
+            self.run_cmd = ["python", self.source_file]
+            return True, ""
+        elif language == "c":
             self.source_file = os.path.join(self.tmpdir, "solution.c")
             self.binary_file = os.path.join(self.tmpdir, "solution.exe" if os.name == "nt" else "solution")
             compile_cmd = ["gcc", "-O2", "-o", self.binary_file, self.source_file, "-lm"]
         else:
-            self.source_file = os.path.join(self.tmpdir, "solution.cpp")
-            self.binary_file = os.path.join(self.tmpdir, "solution.exe" if os.name == "nt" else "solution")
-            compile_cmd = ["g++", "-O2", "-std=c++17", "-o", self.binary_file, self.source_file, "-lm"]
+            return False, f"Unsupported language: {language}"
 
         with open(self.source_file, "w", encoding="utf-8") as f:
             f.write(source_code)
@@ -52,6 +57,7 @@ class Sandbox:
             )
             if result.returncode != 0:
                 return False, result.stderr or result.stdout
+            self.run_cmd = [self.binary_file]
             return True, ""
         except subprocess.TimeoutExpired:
             return False, "Compilation timed out"
@@ -84,7 +90,7 @@ class Sandbox:
                         pass
                 kwargs["preexec_fn"] = set_limits
 
-            proc = subprocess.run([self.binary_file], **kwargs)
+            proc = subprocess.run(self.run_cmd, **kwargs)
 
             elapsed_ms = int((time.time() - start_time) * 1000)
 

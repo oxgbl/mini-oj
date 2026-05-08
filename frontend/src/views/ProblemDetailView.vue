@@ -11,7 +11,7 @@ const md = new MarkdownIt()
 const route = useRoute()
 const auth = useAuthStore()
 const problem = ref<ProblemDetail | null>(null)
-const language = ref('cpp')
+const language = ref('python')
 const code = ref('')
 const submitting = ref(false)
 const submission = ref<SubmissionResponse | null>(null)
@@ -20,8 +20,8 @@ let editor: any = null
 const editorContainer = ref<HTMLElement | null>(null)
 
 const defaultCodes: Record<string, string> = {
-  cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    // Your code here\n    return 0;\n}`,
   c: `#include <stdio.h>\n\nint main() {\n    // Your code here\n    return 0;\n}`,
+  python: `# 在此编写你的代码\n`,
 }
 
 function renderMarkdown(text: string): string {
@@ -58,7 +58,7 @@ onMounted(async () => {
     const monaco = await initMonaco()
     editor = monaco.editor.create(editorContainer.value, {
       value: code.value,
-      language: language.value === 'c' ? 'c' : 'cpp',
+      language: language.value === 'c' ? 'c' : 'python',
       theme: 'vs-dark',
       minimap: { enabled: false },
       fontSize: 14,
@@ -77,7 +77,7 @@ async function switchLanguage(lang: string) {
     const monaco = await import('monaco-editor')
     const model = editor.getModel()
     if (model) {
-      monaco.editor.setModelLanguage(model, lang === 'c' ? 'c' : 'cpp')
+      monaco.editor.setModelLanguage(model, lang === 'c' ? 'c' : 'python')
     }
     editor.setValue(defaultCodes[lang])
     code.value = defaultCodes[lang]
@@ -170,7 +170,7 @@ function statusLabel(s: string): string {
       <div class="flex items-center gap-2 mb-2">
         <select v-model="language" @change="switchLanguage(language)"
           class="bg-gray-800 border border-gray-700 rounded px-2 py-1 text-sm text-white">
-          <option value="cpp">C++</option>
+          <option value="python">Python</option>
           <option value="c">C</option>
         </select>
         <button v-if="auth.isAuthenticated" @click="handleSubmit" :disabled="submitting"

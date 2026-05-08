@@ -29,8 +29,8 @@ async def create_submission(
         raise NotFoundError("Problem not found")
     if not problem.is_published:
         raise BadRequestError("Problem is not published")
-    if req.language not in ("c", "cpp"):
-        raise BadRequestError("Unsupported language. Use 'c' or 'cpp'")
+    if req.language not in ("c", "python"):
+        raise BadRequestError("Unsupported language. Use 'c' or 'python'")
 
     submission = Submission(
         user_id=user.id,
